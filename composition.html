@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Axonometric Composition</title>
+    <style>
+      :root {
+        color-scheme: light only;
+      }
+      body {
+        margin: 0;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      svg {
+        width: min(1100px, 96vw);
+        height: auto;
+        border: 1px solid #e6e6e6;
+        background: #fff;
+      }
+      .grid {
+        stroke: #cfcfcf;
+        stroke-width: 1;
+        stroke-dasharray: 6 8;
+        fill: none;
+      }
+      .edge {
+        stroke: #111;
+        stroke-width: 2;
+        fill: none;
+      }
+      .edge-thin {
+        stroke: #222;
+        stroke-width: 1.4;
+        fill: none;
+      }
+      .hidden {
+        stroke: #666;
+        stroke-width: 1.2;
+        stroke-dasharray: 6 5;
+        fill: none;
+      }
+      .sphere {
+        stroke: #111;
+        stroke-width: 2;
+        fill: none;
+      }
+      .sphere-base {
+        stroke: #111;
+        stroke-width: 1.2;
+        stroke-dasharray: 6 5;
+        fill: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg id="composition" viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg" aria-label="Axonometric composition">
+      <rect width="100%" height="100%" fill="white" />
+    </svg>
+    <script>
+      (function () {
+        "use strict";
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.getElementById("composition");
+        const scale = 40;
+        const origin = { x: 540, y: 520 };
+        const gridGroup = create("g", { class: "grid" });
+        const edgeGroup = create("g", { class: "edge-layer" });
+        const accentGroup = create("g", { class: "accent-layer" });
+        svg.appendChild(gridGroup);
+        svg.appendChild(edgeGroup);
+        svg.appendChild(accentGroup);
+
+        function create(tag, attrs) {
+          const el = document.createElementNS(ns, tag);
+          if (attrs) {
+            Object.keys(attrs).forEach((key) => el.setAttribute(key, attrs[key]));
+          }
+          return el;
+        }
+
+        function project(p) {
+          return {
+            x: origin.x + (p.x - p.y) * scale,
+            y: origin.y + (p.x + p.y) * (scale * 0.5) - p.z * scale,
+          };
+        }
+
+        function line2D(group, p1, p2, cls) {
+          const line = create("line", {
+            x1: p1.x,
+            y1: p1.y,
+            x2: p2.x,
+            y2: p2.y,
+          });
+          if (cls) {
+            line.setAttribute("class", cls);
+          }
+          group.appendChild(line);
+        }
+
+        function line3D(group, a, b, cls) {
+          line2D(group, project(a), project(b), cls);
+        }
+
+        function polyline3D(group, points, cls) {
+          const pts = points.map((p) => project(p));
+          const poly = create("polyline", {
+            points: pts.map((p) => `${p.x},${p.y}`).join(" "),
+          });
+          if (cls) {
+            poly.setAttribute("class", cls);
+          }
+          group.appendChild(poly);
+        }
+
+        function circle2D(group, center, radius, cls) {
+          const c = create("circle", {
+            cx: center.x,
+            cy: center.y,
+            r: radius,
+          });
+          if (cls) {
+            c.setAttribute("class", cls);
+          }
+          group.appendChild(c);
+        }
+
+        function drawGrid(min, max, step) {
+          for (let x = min; x <= max; x += step) {
+            line3D(gridGroup, { x, y: min, z: 0 }, { x, y: max, z: 0 });
+          }
+          for (let y = min; y <= max; y += step) {
+            line3D(gridGroup, { x: min, y, z: 0 }, { x: max, y, z: 0 });
+          }
+        }
+
+        function drawCube(origin3d, size, cls) {
+          const o = origin3d;
+          const s = size;
+          const v = [
+            { x: o.x, y: o.y, z: o.z },
+            { x: o.x + s, y: o.y, z: o.z },
+            { x: o.x + s, y: o.y + s, z: o.z },
+            { x: o.x, y: o.y + s, z: o.z },
+            { x: o.x, y: o.y, z: o.z + s },
+            { x: o.x + s, y: o.y, z: o.z + s },
+            { x: o.x + s, y: o.y + s, z: o.z + s },
+            { x: o.x, y: o.y + s, z: o.z + s },
+          ];
+          const edges = [
+            [0, 1], [1, 2], [2, 3], [3, 0],
+            [4, 5], [5, 6], [6, 7], [7, 4],
+            [0, 4], [1, 5], [2, 6], [3, 7],
+          ];
+          edges.forEach(([a, b]) => line3D(edgeGroup, v[a], v[b], cls));
+        }
+
+        function drawPyramid(origin3d, base, height, cls) {
+          const o = origin3d;
+          const b = base;
+          const h = height;
+          const v0 = { x: o.x, y: o.y, z: o.z };
+          const v1 = { x: o.x + b, y: o.y, z: o.z };
+          const v2 = { x: o.x + b, y: o.y + b, z: o.z };
+          const v3 = { x: o.x, y: o.y + b, z: o.z };
+          const apex = { x: o.x + b / 2, y: o.y + b / 2, z: o.z + h };
+          const baseEdges = [[v0, v1], [v1, v2], [v2, v3], [v3, v0]];
+          const sides = [[v0, apex], [v1, apex], [v2, apex], [v3, apex]];
+          baseEdges.forEach(([a, b]) => line3D(edgeGroup, a, b, cls));
+          sides.forEach(([a, b]) => line3D(edgeGroup, a, b, cls));
+        }
+
+        function drawWedge(origin3d, size, cls) {
+          const o = origin3d;
+          const s = size;
+          const v = {
+            a: { x: o.x, y: o.y, z: o.z },
+            b: { x: o.x + s, y: o.y, z: o.z },
+            c: { x: o.x + s, y: o.y + s, z: o.z },
+            d: { x: o.x, y: o.y + s, z: o.z },
+            e: { x: o.x, y: o.y, z: o.z + s },
+            f: { x: o.x + s, y: o.y, z: o.z + s },
+          };
+          const edges = [
+            [v.a, v.b], [v.b, v.c], [v.c, v.d], [v.d, v.a],
+            [v.a, v.e], [v.b, v.f], [v.e, v.f],
+            [v.f, v.c], [v.e, v.d],
+          ];
+          edges.forEach(([a, b]) => line3D(edgeGroup, a, b, cls));
+        }
+
+        function drawHemisphere(baseCenter, radius) {
+          const center = {
+            x: baseCenter.x,
+            y: baseCenter.y,
+            z: baseCenter.z + radius,
+          };
+          const c2d = project(center);
+          circle2D(edgeGroup, c2d, radius * scale, "sphere");
+          const segments = 64;
+          const pts = [];
+          for (let i = 0; i <= segments; i += 1) {
+            const t = (i / segments) * Math.PI * 2;
+            pts.push({
+              x: baseCenter.x + radius * Math.cos(t),
+              y: baseCenter.y + radius * Math.sin(t),
+              z: baseCenter.z,
+            });
+          }
+          polyline3D(edgeGroup, pts, "sphere-base");
+        }
+
+        drawGrid(-1, 6, 1);
+
+        drawWedge({ x: 0, y: 0, z: 0 }, 4, "edge");
+        drawCube({ x: 1, y: 1, z: 0 }, 2, "edge");
+        drawPyramid({ x: 0.5, y: 0.5, z: 1 }, 2, 3, "edge");
+        drawHemisphere({ x: 2.5, y: 2, z: 1 }, 1);
+        drawCube({ x: 2, y: 2, z: 1 }, 1, "edge");
+        drawWedge({ x: 1.5, y: -0.5, z: 0.5 }, 2, "edge-thin");
+        drawPyramid({ x: 3, y: 3, z: 0.5 }, 1, 1.5, "edge-thin");
+        drawCube({ x: -0.5, y: 1.5, z: 0.5 }, 1, "edge-thin");
+      })();
+    </script>
+  </body>
+</html>
