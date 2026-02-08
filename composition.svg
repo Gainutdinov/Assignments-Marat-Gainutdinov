@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <defs>
+    <g id="shape-square">
+      <rect x="-50" y="-50" width="100" height="100" rx="8" ry="8" />
+    </g>
+    <g id="shape-circle">
+      <circle cx="0" cy="0" r="50" />
+    </g>
+    <g id="shape-triangle">
+      <polygon points="0,-60 52,30 -52,30" />
+    </g>
+  </defs>
+
+  <rect width="100%" height="100%" fill="#f6f6f6" />
+
+  <g transform="translate(400 400)">
+    <use href="#shape-square" transform="scale(2) rotate(15)" fill="#4c78a8" fill-opacity="0.65" stroke="#2f4b6d" stroke-width="3" />
+    <use href="#shape-circle" transform="translate(-60 -40) scale(1.5)" fill="#f58518" fill-opacity="0.65" stroke="#9b5410" stroke-width="3" />
+    <use href="#shape-triangle" transform="translate(70 -55) scale(1.4) rotate(-20)" fill="#54a24b" fill-opacity="0.65" stroke="#2d5a28" stroke-width="3" />
+    <use href="#shape-square" transform="translate(-90 70) scale(1)" fill="#b79a20" fill-opacity="0.65" stroke="#6b5a12" stroke-width="3" />
+    <use href="#shape-circle" transform="translate(90 85) scale(0.9)" fill="#e45756" fill-opacity="0.65" stroke="#8b2f31" stroke-width="3" />
+    <use href="#shape-triangle" transform="translate(10 120) scale(0.8) rotate(180)" fill="#72b7b2" fill-opacity="0.65" stroke="#3a6b67" stroke-width="3" />
+    <use href="#shape-square" transform="translate(0 -115) scale(0.75) rotate(45)" fill="#9d755d" fill-opacity="0.65" stroke="#5a4234" stroke-width="3" />
+  </g>
+</svg>
